@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6b4f">
+<title>Sattva Ayurveda - team inbox prototype</title>
+<style>
+:root{
+  --ink:#12211c; --muted:#5d6f68; --line:#e2e8e3; --bg:#f4f7f3; --card:#fff;
+  --brand:#0f6b4f; --brand-d:#0b5340; --brand-soft:#e6f2ec; --amber:#b45309;
+  --amber-soft:#fdf3e3; --wa:#1faa53; --ig:#c13584; --danger:#b42318;
+  --r:12px; --sh:0 1px 2px rgba(16,36,30,.06),0 8px 24px rgba(16,36,30,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
+h1{font-size:20px} h2{font-size:17px} h3{font-size:15px} h4{font-size:13px}
+p{margin:0}
+a{color:var(--brand)}
+
+/* demo ribbon */
+.demo{flex:0 0 auto;display:flex;gap:8px;align-items:center;justify-content:center;background:#fff8e6;color:#7a4b00;
+  border-bottom:1px solid #f0dfb5;padding:7px 12px;font-size:12px;text-align:center}
+.demo b{font-weight:650}
+
+/* shell */
+.app{display:flex;flex:1;min-height:0}
+.rail{width:216px;flex:0 0 216px;background:#fff;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:9px;padding:4px 8px 14px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;
+  padding:9px 10px;border-radius:9px;color:#33463f;font-size:14px}
+.nav button:hover{background:#f2f6f2}
+.nav button[aria-current="true"]{background:var(--brand-soft);color:var(--brand-d);font-weight:600}
+.nav .count{margin-left:auto;background:#eef2ee;color:var(--muted);border-radius:99px;padding:1px 7px;font-size:11px}
+.nav button[aria-current="true"] .count{background:#fff;color:var(--brand-d)}
+.rail .who{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:flex;gap:9px;align-items:center;font-size:13px}
+.rail .who small{display:block;color:var(--muted);font-size:11px}
+.av{border-radius:50%;background:#dbe7df;color:#22453a;display:grid;place-items:center;font-weight:650;flex:0 0 auto;font-size:12px}
+
+main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.top{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:#fff}
+.top .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.top .spacer{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:550;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{background:#f7faf7}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-d)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.sm{padding:5px 9px;font-size:12px}
+.view{flex:1;min-height:0;overflow:auto}
+
+/* inbox */
+.inbox{display:grid;grid-template-columns:308px minmax(0,1fr) 292px;height:100%}
+.list{border-right:1px solid var(--line);background:#fff;display:flex;flex-direction:column;min-height:0}
+.filters{display:flex;gap:6px;padding:10px 10px 8px;border-bottom:1px solid var(--line);overflow:auto}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font-size:12px;color:#3c504a;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--brand-soft);border-color:#bfdccd;color:var(--brand-d);font-weight:600}
+.convs{overflow:auto;flex:1}
+.conv{display:flex;gap:10px;padding:11px 12px;border-bottom:1px solid #f0f3f0;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.conv:hover{background:#f8fbf8}
+.conv[aria-selected="true"]{background:var(--brand-soft)}
+.conv .body{min-width:0;flex:1;overflow:hidden}
+.conv .row1{display:flex;align-items:center;gap:6px}
+.conv .name{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv .time{margin-left:auto;color:var(--muted);font-size:11px;flex:0 0 auto}
+.conv .prev{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;max-width:100%}
+.conv .meta{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.tag{font-size:10.5px;padding:1px 6px;border-radius:5px;background:#f0f3f0;color:#4a5f57;font-weight:550}
+.tag.wa{background:#e7f7ec;color:#137a3b}
+.tag.ig{background:#fbe9f3;color:#9c2b6b}
+.tag.new{background:var(--amber-soft);color:var(--amber)}
+.tag.un{background:#eef1fb;color:#3745a5}
+.unread{background:var(--brand);color:#fff;border-radius:99px;font-size:10.5px;padding:1px 6px;font-weight:650}
+
+.thread{display:flex;flex-direction:column;min-height:0;background:#fbfcfa}
+.thead{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:#fff}
+.thead .who{min-width:0}
+.thead .who small{color:var(--muted);font-size:11.5px;display:block}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.day{align-self:center;font-size:11px;color:var(--muted);background:#eef2ee;border-radius:99px;padding:2px 10px}
+.msg{max-width:min(74%,520px);padding:9px 12px;border-radius:14px;font-size:14px;position:relative;box-shadow:var(--sh)}
+.msg.in{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px}
+.msg.out{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.msg .t{display:block;font-size:10.5px;opacity:.65;margin-top:4px;text-align:right}
+.msg.out .t{opacity:.8}
+.note{align-self:center;font-size:11.5px;color:#7a5a17;background:var(--amber-soft);border:1px solid #f0dcb8;border-radius:8px;padding:5px 10px}
+.composer{border-top:1px solid var(--line);background:#fff;padding:10px 12px}
+.quick{display:flex;gap:6px;overflow:auto;padding-bottom:8px}
+.composer .box{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;min-height:42px;max-height:120px;outline:none}
+textarea:focus{border-color:#a9cdba;box-shadow:0 0 0 3px #e8f3ec}
+
+.panel{border-left:1px solid var(--line);background:#fff;overflow:auto;padding:14px}
+.panel h4{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;margin:14px 0 6px}
+.panel .kv{font-size:13px;display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #eef1ee}
+.panel .kv span:first-child{color:var(--muted)}
+select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;width:100%}
+.person{display:flex;gap:10px;align-items:center}
+.person .nm{font-weight:650}
+.person small{color:var(--muted);font-size:12px}
+.acts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.feed{list-style:none;padding:0;margin:0;font-size:12.5px}
+.feed li{padding:7px 0;border-bottom:1px solid #f1f4f1;color:#3c504a}
+.feed time{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+
+/* leads board */
+.wrap{padding:18px 20px 40px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:12px;margin-top:14px}
+.col{background:#eef2ee;border-radius:var(--r);padding:9px;min-height:120px}
+.col h4{display:flex;justify-content:space-between;align-items:center;color:#3c504a;font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.col h4 b{background:#fff;border-radius:99px;padding:1px 7px;font-size:11px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:var(--sh);cursor:pointer}
+.card:hover{border-color:#c9dcd1}
+.card .nm{font-weight:600;font-size:13.5px}
+.card .sm{color:var(--muted);font-size:11.5px;margin-top:2px}
+.card .foot{display:flex;align-items:center;gap:6px;margin-top:8px}
+.card .amt{margin-left:auto;font-weight:650;font-size:12.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.stat .n{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.stat .l{color:var(--muted);font-size:12.5px;margin-top:2px}
+.stat .d{font-size:11.5px;margin-top:6px;color:var(--brand-d);background:var(--brand-soft);display:inline-block;padding:1px 7px;border-radius:6px}
+.two{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.bar{display:flex;align-items:center;gap:10px;font-size:12.5px;margin:8px 0}
+.bar .lb{width:120px;color:#3c504a}
+.bar .tr{flex:1;height:8px;background:#eef2ee;border-radius:99px;overflow:hidden}
+.bar .fl{display:block;height:100%;background:var(--brand);border-radius:99px}
+.bar .vv{width:52px;text-align:right;color:var(--muted)}
+
+/* tasks */
+.tasks{max-width:760px;margin:0 auto;padding:18px 20px 40px}
+.task{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:9px}
+.task.done{opacity:.62}
+.task.done .tt{text-decoration:line-through}
+.task .tt{font-weight:600;font-size:14px}
+.task .ss{color:var(--muted);font-size:12px;margin-top:2px}
+.check{width:20px;height:20px;border-radius:6px;border:1.5px solid #b9c9c0;background:#fff;flex:0 0 auto;display:grid;place-items:center;padding:0;margin-top:1px}
+.task.done .check{background:var(--brand);border-color:var(--brand);color:#fff}
+.due{margin-left:auto;font-size:11.5px;color:var(--amber);background:var(--amber-soft);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.due.late{color:var(--danger);background:#fdecea}
+
+/* sheet + toast */
+.sheet{position:fixed;inset:0;background:rgba(12,26,20,.42);display:none;z-index:40;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .inner{background:#fff;width:min(560px,100%);border-radius:16px 16px 0 0;padding:16px;max-height:88vh;overflow:auto}
+@media(min-width:900px){.sheet{align-items:center}.sheet .inner{border-radius:16px}}
+.sheet h3{margin-bottom:10px}
+.field{margin:10px 0}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:#12211c;color:#fff;font-size:13px;padding:9px 14px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:pop .2s ease}
+@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.bottomnav{display:none}
+.backbtn{display:none}
+
+@media(max-width:1080px){.inbox{grid-template-columns:280px minmax(0,1fr)}.panel{display:none}}
+@media(max-width:860px){
+  .rail{display:none}
+  .top{padding:10px 12px}
+  .inbox{grid-template-columns:1fr;height:100%}
+  .inbox .thread{display:none}
+  .inbox.open .list{display:none}
+  .inbox.open .thread{display:flex}
+  .backbtn{display:inline-flex}
+  .bottomnav{display:flex;flex:0 0 auto;background:#fff;border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  .bottomnav button{flex:1;background:none;border:0;padding:8px 0 9px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+  .bottomnav button[aria-current="true"]{color:var(--brand-d);font-weight:650}
+  .board{grid-template-columns:1fr;gap:10px}
+  .col{min-height:0}
+  .stats{grid-template-columns:1fr 1fr}
+  .board .col h4{margin-bottom:6px}
+  .two{grid-template-columns:1fr}
+  .wrap{padding:12px 12px 80px}
+  .msgs{padding:12px}
+  .msg{max-width:86%}
+}
+
+</style>
+</head>
+<body>
+<div class="demo"><b>Prototype.</b> Every customer, message and number here is made up for the demo.</div>
+<div class="app">
+  <nav class="rail">
+    <div class="brand"><span class="mark">S</span><span><b style="font-size:14px">Sattva Ayurveda</b><small>Team workspace</small></span></div>
+    <div class="nav">
+      <button data-act="nav" data-nav="inbox">Inbox <span class="count" id="navcount-inbox">7</span></button>
+      <button data-act="nav" data-nav="leads">Leads <span class="count" id="navcount-leads">6</span></button>
+      <button data-act="nav" data-nav="tasks">Follow ups <span class="count" id="navcount-tasks">4</span></button>
+      <button data-act="nav" data-nav="today">Today</button>
+    </div>
+    <div class="who"><span class="av" style="width:30px;height:30px">MR</span><span>Meera R.<small>Manager</small></span></div>
+  </nav>
+  <main>
+    <header class="top">
+      <div><h1 id="page-title">Inbox</h1><div class="sub">WhatsApp and Instagram in one place</div></div>
+      <div class="spacer"></div>
+      <button class="btn sm" data-act="reset">Reset demo</button>
+    </header>
+    <section class="view" id="view"></section>
+  </main>
+</div>
+<nav class="bottomnav">
+  <button data-act="nav" data-nav="inbox">Inbox</button>
+  <button data-act="nav" data-nav="leads">Leads</button>
+  <button data-act="nav" data-nav="tasks">Follow ups</button>
+  <button data-act="nav" data-nav="today">Today</button>
+</nav>
+<div class="sheet" id="sheet"></div>
+<div class="toasts" id="toasts"></div>
+<script>
+/* Sattva Ayurveda - prototype of the inbox-to-lead flow. All data below is invented. */
+const TEAM = [
+  {id:'meera',   name:'Meera R.',      role:'Manager', initials:'MR'},
+  {id:'rahul',   name:'Rahul K.',      role:'Agent',   initials:'RK'},
+  {id:'fathima', name:'Fathima S.',    role:'Agent',   initials:'FS'},
+  {id:'anjali',  name:'Anjali Menon',  role:'Owner',   initials:'AM'}
+];
+const ME = 'meera';
+const STAGES = [
+  {id:'new',       label:'New enquiry'},
+  {id:'contacted', label:'Contacted'},
+  {id:'qualified', label:'Qualified'},
+  {id:'booked',    label:'Consultation booked'},
+  {id:'won',       label:'Won'}
+];
+const SEED = {
+  conversations:[
+    {id:'c1', name:'Lakshmi Nair', channel:'whatsapp', handle:'+91 98470 22183', city:'Thrissur, Kerala',
+     tags:['Repeat customer'], unread:2, assignee:null, leadId:'l1',
+     msgs:[
+       {from:'in', t:'9:42', text:'Hi, is the Ksheerabala 101 oil available in 200ml?'},
+       {from:'in', t:'9:43', text:'And do you deliver to Ollur? My mother used it last year.'}
+     ]},
+    {id:'c2', name:'Arjun Menon', channel:'instagram', handle:'@arjun.menon', city:'Bengaluru, Karnataka',
+     tags:['Instagram'], unread:1, assignee:null, leadId:'l2',
+     msgs:[
+       {from:'in', t:'11:05', text:'Saw your post on the ashwagandha capsules. Do you ship to Bengaluru?'},
+       {from:'in', t:'11:06', text:'How long does delivery usually take?'}
+     ]},
+    {id:'c3', name:'Divya Pillai', channel:'whatsapp', handle:'+91 90489 71206', city:'Kochi, Kerala',
+     tags:['Consultation'], unread:1, assignee:'rahul', leadId:'l3',
+     msgs:[
+       {from:'in', t:'Yesterday 16:20', text:'My consultation is tomorrow at 4 pm with Dr. Harsha.'},
+       {from:'out', t:'Yesterday 16:24', text:'Noted, Divya. I will send the Google Meet link in the morning.'},
+       {from:'in', t:'8:15', text:'Can I move it to Friday? Something came up at work.'}
+     ]},
+    {id:'c4', name:'Sneha Thomas', channel:'instagram', handle:'@sneha.thomas', city:'Thrissur, Kerala',
+     tags:['Skin care'], unread:1, assignee:'fathima', leadId:'l4',
+     msgs:[
+       {from:'in', t:'10:12', text:'What is the price for the 3 month skin care pack?'},
+       {from:'out', t:'10:30', text:'It is Rs 4,200 for the pack, including one follow up call.'},
+       {from:'in', t:'12:02', text:'Is there any offer if I take 6 months instead?'}
+     ]},
+    {id:'c5', name:'Vishnu Prasad', channel:'whatsapp', handle:'+91 97445 33018', city:'Palakkad, Kerala',
+     tags:['Order'], unread:0, assignee:'fathima', leadId:'l5',
+     msgs:[
+       {from:'in', t:'9:10', text:'Order 2841 has not reached yet. I booked it on the 24th.'},
+       {from:'out', t:'9:14', text:'Sorry about that. Checking with the courier now and I will update you today.'}
+     ]},
+    {id:'c6', name:'Aisha Rahman', channel:'instagram', handle:'@aisha.rhmn', city:'Kozhikode, Kerala',
+     tags:['Hair care'], unread:0, assignee:null, leadId:null,
+     msgs:[
+       {from:'in', t:'Yesterday 18:40', text:'Do you have something for hair fall? I have tried a lot of things.'},
+       {from:'out', t:'Yesterday 18:52', text:'Yes, the Bhringraj oil and the internal tonic work together. Shall I send the details?'},
+       {from:'in', t:'Yesterday 18:55', text:'Please do.'}
+     ]},
+    {id:'c7', name:'Biju Varghese', channel:'whatsapp', handle:'+91 98950 66421', city:'Thrissur, Kerala',
+     tags:['Order'], unread:0, assignee:'rahul', leadId:'l6',
+     msgs:[
+       {from:'in', t:'7:55', text:'Received it, thank you.'},
+       {from:'out', t:'8:02', text:'Glad it reached. Do continue the oil for six weeks.'}
+     ]}
+  ],
+  leads:[
+    {id:'l1', convId:'c1', stage:'new',       value:1800, owner:null},
+    {id:'l2', convId:'c2', stage:'new',       value:2400, owner:null},
+    {id:'l3', convId:'c3', stage:'qualified', value:3500, owner:'rahul'},
+    {id:'l4', convId:'c4', stage:'contacted', value:4200, owner:'fathima'},
+    {id:'l5', convId:'c5', stage:'won',       value:1200, owner:'fathima'},
+    {id:'l6', convId:'c7', stage:'won',       value:900,  owner:'rahul'}
+  ],
+  tasks:[
+    {id:'t1', title:'Send the Ksheerabala price list and delivery timing', who:'Lakshmi Nair', convId:'c1', due:'Today, 4:00 PM', late:false, owner:'meera', done:false},
+    {id:'t2', title:'Confirm a Friday slot for the consultation', who:'Divya Pillai', convId:'c3', due:'Today, 5:30 PM', late:false, owner:'rahul', done:false},
+    {id:'t4', title:'Send Bhringraj oil and tonic details', who:'Aisha Rahman', convId:'c6', due:'Today, 6:00 PM', late:false, owner:'meera', done:false},
+    {id:'t3', title:'Follow up on the 6 month pack offer', who:'Sneha Thomas', convId:'c4', due:'Tomorrow, 11:00 AM', late:false, owner:'fathima', done:false},
+    {id:'t5', title:'Send the courier tracking link', who:'Vishnu Prasad', convId:'c5', due:'Yesterday, 6:00 PM', late:true, owner:'fathima', done:true}
+  ],
+  activity:[
+    {at:'12:02', text:'Sneha Thomas replied on Instagram about the 6 month pack'},
+    {at:'11:06', text:'New Instagram enquiry from Arjun Menon'},
+    {at:'9:43',  text:'New WhatsApp enquiry from Lakshmi Nair'},
+    {at:'8:15',  text:'Divya Pillai asked to move her consultation to Friday'}
+  ]
+};
+let S = JSON.parse(JSON.stringify(SEED));
+let view = 'inbox', filter = 'all', openId = 'c1', threadOpen = false;
+const Q = new URLSearchParams(location.search);
+if (Q.get('view')) view = Q.get('view');
+if (Q.get('conv')) openId = Q.get('conv');
+if (Q.get('filter')) filter = Q.get('filter');
+
+const team = id => TEAM.find(m => m.id === id);
+const conv = id => S.conversations.find(c => c.id === id);
+const leadOf = c => S.leads.find(l => l.id === c.leadId);
+const stageLabel = id => (STAGES.find(s => s.id === id) || {}).label || id;
+const money = n => '\u20B9' + n.toLocaleString('en-IN');
+const initials = name => name.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+
+function log(text){
+  const d = new Date();
+  const t = d.toLocaleTimeString('en-IN', {hour:'numeric', minute:'2-digit', hour12:true}).replace(' ','\u00A0');
+  S.activity.unshift({at:t, text});
+  if (S.activity.length > 8) S.activity.pop();
+}
+function toast(msg){
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+function av(m, size){
+  return `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.38)}px">${m.initials}</span>`;
+}
+function chanTag(ch){
+  return ch === 'whatsapp'
+    ? '<span class="tag wa">WhatsApp</span>'
+    : '<span class="tag ig">Instagram</span>';
+}
+
+/* ---------- views ---------- */
+const TITLES = {inbox:'Inbox', leads:'Leads', tasks:'Follow ups', today:'Today'};
+const SUBS = {inbox:'WhatsApp and Instagram in one place', leads:'Every enquiry that became a lead, by stage', tasks:'What the team owes customers', today:'How the business looks right now'};
+function render(){
+  document.querySelectorAll('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === view));
+  const pt = document.getElementById('page-title'); if (pt) pt.textContent = TITLES[view] || 'Inbox';
+  const ps = document.querySelector('.top .sub'); if (ps) ps.textContent = SUBS[view] || '';
+  const root = document.getElementById('view');
+  if (view === 'inbox') root.innerHTML = inboxHTML();
+  if (view === 'leads') root.innerHTML = leadsHTML();
+  if (view === 'tasks') root.innerHTML = tasksHTML();
+  if (view === 'today') root.innerHTML = todayHTML();
+  if (view === 'inbox') scrollThread();
+  document.getElementById('navcount-inbox').textContent = S.conversations.length;
+  document.getElementById('navcount-tasks').textContent = S.tasks.filter(t => !t.done).length;
+  document.getElementById('navcount-leads').textContent = S.leads.length;
+}
+function scrollThread(){
+  const m = document.querySelector('.msgs');
+  if (m) m.scrollTop = m.scrollHeight;
+}
+
+function inboxHTML(){
+  const list = S.conversations.filter(c => {
+    if (filter === 'unassigned') return !c.assignee;
+    if (filter === 'mine') return c.assignee === ME;
+    return true;
+  });
+  const rows = list.map(c => {
+    const last = c.msgs[c.msgs.length - 1];
+    const ld = leadOf(c);
+    return `<button class="conv" data-act="open" data-id="${c.id}" aria-selected="${c.id === openId}">
+      <span class="av" style="width:34px;height:34px">${initials(c.name)}</span>
+      <span class="body">
+        <span class="row1"><span class="name">${esc(c.name)}</span><span class="time">${esc(last.t.replace('Yesterday ','Yest '))}</span></span>
+        <span class="prev">${last.from === 'out' ? 'You: ' : ''}${esc(last.text)}</span>
+        <span class="meta">${chanTag(c.channel)}
+          ${ld ? `<span class="tag ${ld.stage === 'new' ? 'new' : ''}">${stageLabel(ld.stage)}</span>` : '<span class="tag un">Not a lead yet</span>'}
+          ${c.unread ? `<span class="unread">${c.unread}</span>` : ''}
+          ${c.assignee ? `<span class="tag">${esc(team(c.assignee).name.split(' ')[0])}</span>` : ''}
+        </span>
+      </span>
+    </button>`;
+  }).join('');
+
+  const open = conv(openId) || S.conversations[0];
+  return `<div class="inbox ${threadOpen ? 'open' : ''}" id="inbox">
+    <div class="list">
+      <div class="filters">
+        <button class="chip" data-act="filter" data-f="all" aria-pressed="${filter==='all'}">All</button>
+        <button class="chip" data-act="filter" data-f="unassigned" aria-pressed="${filter==='unassigned'}">Unassigned</button>
+        <button class="chip" data-act="filter" data-f="mine" aria-pressed="${filter==='mine'}">Mine</button>
+      </div>
+      <div class="convs">${rows}</div>
+    </div>
+    ${threadHTML(open)}
+    ${panelHTML(open)}
+  </div>`;
+}
+
+function threadHTML(c){
+  const msgs = c.msgs.map(m => m.from === 'note'
+    ? `<div class="note">${esc(m.text)}</div>`
+    : `<div class="msg ${m.from}">${esc(m.text)}<span class="t">${esc(m.t)}</span></div>`).join('');
+  return `<div class="thread">
+    <div class="thead">
+      <button class="btn ghost backbtn" data-act="back" aria-label="Back to list">&#8592;</button>
+      <span class="av" style="width:34px;height:34px">${initials(c.name)}</span>
+      <div class="who"><h3>${esc(c.name)}</h3><small>${chanTag(c.channel)} ${esc(c.handle)}</small></div>
+      <div class="spacer" style="flex:1"></div>
+      <button class="btn sm" data-act="sheet-details">Details</button>
+    </div>
+    <div class="msgs">${msgs}</div>
+    <div class="composer">
+      <div class="quick">
+        <button class="chip" data-act="quick" data-text="Yes, we have it in stock. Shall I reserve one for you?">Reserve stock</button>
+        <button class="chip" data-act="quick" data-text="We deliver in Thrissur in 2 days and anywhere in Kerala in 3 to 4 days.">Delivery timing</button>
+        <button class="chip" data-act="quick" data-text="I can book you a consultation with Dr. Harsha. Which day suits you?">Offer consultation</button>
+      </div>
+      <div class="box">
+        <textarea id="composer" rows="1" placeholder="Reply on ${c.channel === 'whatsapp' ? 'WhatsApp' : 'Instagram'}..."></textarea>
+        <button class="btn primary" data-act="send">Send</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function panelHTML(c){
+  const ld = leadOf(c);
+  const owner = c.assignee ? team(c.assignee) : null;
+  return `<aside class="panel">
+    <div class="person">
+      <span class="av" style="width:42px;height:42px;font-size:16px">${initials(c.name)}</span>
+      <div><div class="nm">${esc(c.name)}</div><small>${esc(c.city)}</small></div>
+    </div>
+    <div style="margin-top:10px">${chanTag(c.channel)}</div>
+    <h4>Customer</h4>
+    <div class="kv"><span>Phone</span><span>${esc(c.handle)}</span></div>
+    <div class="kv"><span>City</span><span>${esc(c.city)}</span></div>
+    <div class="kv"><span>Tags</span><span>${c.tags.map(t => esc(t)).join(', ')}</span></div>
+    <h4>Lead</h4>
+    ${ld ? `
+      <div class="kv"><span>Stage</span><span><b>${stageLabel(ld.stage)}</b></span></div>
+      <div class="kv"><span>Value</span><span>${money(ld.value)}</span></div>
+      <div class="field" style="margin-top:8px">
+        <label for="stage">Move to another stage</label>
+        <select id="stage" data-act="stage" data-lead="${ld.id}">
+          ${STAGES.map(s => `<option value="${s.id}" ${s.id === ld.stage ? 'selected' : ''}>${s.label}</option>`).join('')}
+        </select>
+      </div>`
+    : `<p style="font-size:12.5px;color:var(--muted)">Not a lead yet. Turn this enquiry into a lead to track it on the board.</p>
+       <button class="btn primary" style="width:100%;justify-content:center;margin-top:8px" data-act="convert">Turn into a lead</button>`}
+    <h4>Assigned to</h4>
+    <div class="kv"><span>Owner</span><span>${owner ? esc(owner.name) : 'Nobody yet'}</span></div>
+    <div class="field">
+      <label for="assign">Assign this conversation</label>
+      <select id="assign" data-act="assign" data-conv="${c.id}">
+        <option value="">Choose a team member</option>
+        ${TEAM.map(m => `<option value="${m.id}" ${c.assignee === m.id ? 'selected' : ''}>${m.name} - ${m.role}</option>`).join('')}
+      </select>
+    </div>
+    <h4>Next step</h4>
+    <div class="acts">
+      <button class="btn" data-act="newtask" data-conv="${c.id}">Create a follow up task</button>
+      <button class="btn" data-act="goto-tasks">See all tasks</button>
+    </div>
+    <h4>Recent activity</h4>
+    <ul class="feed">${S.activity.slice(0,4).map(a => `<li>${esc(a.text)}<time>${esc(a.at)}</time></li>`).join('')}</ul>
+  </aside>`;
+}
+
+function leadsHTML(){
+  const cols = STAGES.map(s => {
+    const items = S.leads.filter(l => l.stage === s.id);
+    const total = items.reduce((n, l) => n + l.value, 0);
+    return `<div class="col">
+      <h4>${s.label}<b>${items.length}</b></h4>
+      ${items.map(l => {
+        const c = conv(l.convId);
+        const o = l.owner ? team(l.owner) : null;
+        return `<div class="card" data-act="open" data-id="${l.convId}">
+          <div class="nm">${esc(c.name)}</div>
+          <div class="sm">${chanTag(c.channel)} ${esc(c.city.split(',')[0])}</div>
+          <div class="foot">${o ? av(o, 22) : '<span class="tag">No owner</span>'}<span class="amt">${money(l.value)}</span></div>
+        </div>`;
+      }).join('') || '<p style="font-size:12px;color:#7d8f87;padding:2px 2px 8px">Nothing here yet</p>'}
+      <p style="font-size:11.5px;color:#7d8f87;margin-top:4px">${items.length ? money(total) : ''}</p>
+    </div>`;
+  }).join('');
+  return `<div class="wrap">
+    <p class="sub" style="color:var(--muted);font-size:13px">Tap a card to open that conversation.</p>
+    <div class="board">${cols}</div>
+  </div>`;
+}
+
+function tasksHTML(){
+  const open = S.tasks.filter(t => !t.done), done = S.tasks.filter(t => t.done);
+  const row = t => `<div class="task ${t.done ? 'done' : ''}">
+    <button class="check" data-act="done" data-id="${t.id}" aria-label="Mark done">${t.done ? '&#10003;' : ''}</button>
+    <div style="flex:1;min-width:0">
+      <div class="tt">${esc(t.title)}</div>
+      <div class="ss">${esc(t.who)} &middot; ${esc(team(t.owner).name)}</div>
+    </div>
+    <span class="due ${t.late && !t.done ? 'late' : ''}">${esc(t.due)}</span>
+  </div>`;
+  return `<div class="tasks">
+    <p style="color:var(--muted);font-size:13px">Open: ${open.length} &middot; Done: ${done.length}</p>
+    <div style="margin-top:14px">${open.map(row).join('') || '<p style="color:var(--muted);font-size:13px">Nothing open. Good place to be.</p>'}</div>
+    ${done.length ? `<h4 style="margin:18px 0 8px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Done</h4>${done.map(row).join('')}` : ''}
+  </div>`;
+}
+
+function todayHTML(){
+  const openConvs = S.conversations.length;
+  const unassigned = S.conversations.filter(c => !c.assignee).length;
+  const pipeline = S.leads.filter(l => l.stage !== 'won').reduce((n, l) => n + l.value, 0);
+  const dueToday = S.tasks.filter(t => !t.done && t.due.startsWith('Today')).length;
+  const max = Math.max(...STAGES.map(s => S.leads.filter(l => l.stage === s.id).length), 1);
+  const bars = STAGES.map(s => {
+    const n = S.leads.filter(l => l.stage === s.id).length;
+    return `<div class="bar"><span class="lb">${s.label}</span><span class="tr"><span class="fl" style="width:${Math.round(n / max * 100)}%"></span></span><span class="vv">${n}</span></div>`;
+  }).join('');
+  return `<div class="wrap">
+    <p style="color:var(--muted);font-size:13px">Sattva Ayurveda, Thrissur &middot; Meera R. signed in</p>
+    <div class="stats">
+      <div class="stat"><div class="n">${openConvs}</div><div class="l">Open conversations</div><div class="d">${unassigned} not assigned</div></div>
+      <div class="stat"><div class="n">${S.leads.length}</div><div class="l">Leads in the pipeline</div><div class="d">${money(pipeline)} open value</div></div>
+      <div class="stat"><div class="n">${dueToday}</div><div class="l">Follow ups due today</div><div class="d">${S.tasks.filter(t => !t.done).length} open in total</div></div>
+      <div class="stat"><div class="n">2</div><div class="l">Channels connected</div><div class="d">WhatsApp, Instagram</div></div>
+    </div>
+    <div class="two">
+      <div class="box">
+        <h3>Pipeline by stage</h3>
+        <div style="margin-top:10px">${bars}</div>
+      </div>
+      <div class="box">
+        <h3>Recent activity</h3>
+        <ul class="feed" style="margin-top:6px">${S.activity.map(a => `<li>${esc(a.text)}<time>${esc(a.at)}</time></li>`).join('')}</ul>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- actions ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+
+  if (act === 'nav'){ view = el.dataset.nav; openSheet(null); render(); return; }
+  if (act === 'goto-tasks'){ view = 'tasks'; render(); return; }
+  if (act === 'filter'){ filter = el.dataset.f; render(); return; }
+  if (act === 'open'){
+    openId = el.dataset.id;
+    const c = conv(openId); c.unread = 0;
+    view = 'inbox'; threadOpen = true;
+    render(); return;
+  }
+  if (act === 'back'){ threadOpen = false; render(); return; }
+  if (act === 'send'){
+    const box = document.getElementById('composer');
+    const text = box.value.trim();
+    if (!text) return;
+    const c = conv(openId);
+    c.msgs.push({from:'out', t:'Just now', text});
+    box.value = '';
+    log(`You replied to ${c.name}`);
+    render(); toast('Reply sent to ' + c.name.split(' ')[0]);
+    return;
+  }
+  if (act === 'quick'){
+    const box = document.getElementById('composer');
+    box.value = el.dataset.text; box.focus(); return;
+  }
+  if (act === 'assign'){
+    const c = conv(el.dataset.conv);
+    const m = el.value ? team(el.value) : null;
+    c.assignee = m ? m.id : null;
+    const ld = leadOf(c); if (ld && m) ld.owner = m.id;
+    log(m ? `${c.name} assigned to ${m.name}` : `${c.name} is now unassigned`);
+    render();
+    toast(m ? `Assigned to ${m.name}` : 'Assignment removed');
+    return;
+  }
+  if (act === 'stage'){
+    const ld = S.leads.find(l => l.id === el.dataset.lead);
+    ld.stage = el.value;
+    const c = conv(ld.convId);
+    log(`${c.name} moved to ${stageLabel(ld.stage)}`);
+    render();
+    toast(`Moved to ${stageLabel(ld.stage)}`);
+    return;
+  }
+  if (act === 'convert'){
+    const c = conv(openId);
+    const id = 'l' + (S.leads.length + 1);
+    S.leads.push({id, convId:c.id, stage:'new', value:2000, owner:c.assignee || null});
+    c.leadId = id;
+    log(`${c.name} turned into a lead`);
+    render();
+    toast('Lead created. It is in the New enquiry column.');
+    return;
+  }
+  if (act === 'done'){
+    const t = S.tasks.find(x => x.id === el.dataset.id);
+    t.done = !t.done;
+    log(t.done ? `Follow up done: ${t.title}` : `Follow up reopened: ${t.title}`);
+    render();
+    if (t.done) toast('Marked done. The board and Today counts updated.');
+    return;
+  }
+  if (act === 'newtask'){ openTaskSheet(el.dataset.conv); return; }
+  if (act === 'sheet-details'){ openSheet(panelSheetHTML(conv(openId))); return; }
+  if (act === 'close-sheet'){ openSheet(null); return; }
+  if (act === 'save-task'){ saveTask(); return; }
+  if (act === 'reset'){ S = JSON.parse(JSON.stringify(SEED)); view='inbox'; openId='c1'; filter='all'; render(); toast('Demo reset'); return; }
+});
+
+function openSheet(html){
+  const s = document.getElementById('sheet');
+  if (!html){ s.classList.remove('on'); s.innerHTML = ''; return; }
+  s.innerHTML = `<div class="inner">${html}</div>`;
+  s.classList.add('on');
+}
+function panelSheetHTML(c){
+  return `<h3>${esc(c.name)}</h3>
+    <div class="kv"><span>Channel</span><span>${c.channel === 'whatsapp' ? 'WhatsApp' : 'Instagram'}</span></div>
+    <div class="kv"><span>Handle</span><span>${esc(c.handle)}</span></div>
+    <div class="kv"><span>City</span><span>${esc(c.city)}</span></div>
+    <div class="kv"><span>Owner</span><span>${c.assignee ? esc(team(c.assignee).name) : 'Nobody yet'}</span></div>
+    <div style="margin-top:12px"><button class="btn" data-act="close-sheet">Close</button></div>`;
+}
+function openTaskSheet(convId){
+  const c = conv(convId);
+  openSheet(`<h3>New follow up task</h3>
+    <div class="field"><label for="task-title">What needs doing</label>
+      <input id="task-title" value="Send the price list to ${esc(c.name.split(' ')[0])}"></div>
+    <div class="field"><label for="task-due">When</label>
+      <select id="task-due"><option>Today, 6:00 PM</option><option>Tomorrow, 10:00 AM</option><option>In 3 days</option></select></div>
+    <div class="field"><label for="task-owner">Who does it</label>
+      <select id="task-owner">${TEAM.map(m => `<option value="${m.id}" ${m.id === ME ? 'selected' : ''}>${m.name}</option>`).join('')}</select></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn primary" data-act="save-task" data-conv="${convId}">Create task</button>
+      <button class="btn ghost" data-act="close-sheet">Cancel</button>
+    </div>`);
+}
+function saveTask(){
+  const convId = document.querySelector('[data-act="save-task"]').dataset.conv;
+  const title = document.getElementById('task-title').value.trim() || 'Follow up';
+  const due = document.getElementById('task-due').value;
+  const owner = document.getElementById('task-owner').value;
+  const c = conv(convId);
+  S.tasks.unshift({id:'t' + Date.now(), title, who:c.name, convId, due, late:false, owner, done:false});
+  log(`Follow up created for ${c.name}`);
+  openSheet(null);
+  render();
+  toast('Task created. It shows in Follow ups and on Today.');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'composer'){ e.preventDefault(); document.querySelector('[data-act="send"]').click(); }
+  if (e.key === 'Escape') openSheet(null);
+});
+render();
+
+</script>
+</body>
+</html>
