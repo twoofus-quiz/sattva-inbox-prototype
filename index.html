@@ -102,8 +102,9 @@ textarea:focus{border-color:#a9cdba;box-shadow:0 0 0 3px #e8f3ec}
 
 .panel{border-left:1px solid var(--line);background:#fff;overflow:auto;padding:14px}
 .panel h4{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;margin:14px 0 6px}
-.panel .kv{font-size:13px;display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #eef1ee}
-.panel .kv span:first-child{color:var(--muted)}
+.kv{font-size:13px;display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #eef1ee}
+.panel .kv{margin:0}
+.kv span:first-child{color:var(--muted)}
 select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;width:100%}
 .person{display:flex;gap:10px;align-items:center}
 .person .nm{font-weight:650}
@@ -311,6 +312,8 @@ const Q = new URLSearchParams(location.search);
 if (Q.get('view')) view = Q.get('view');
 if (Q.get('conv')) openId = Q.get('conv');
 if (Q.get('filter')) filter = Q.get('filter');
+if (Q.get('thread')) threadOpen = true;
+if (Q.get('sheet')) setTimeout(() => openSheet(panelSheetHTML(conv(openId))), 0);
 
 const team = id => TEAM.find(m => m.id === id);
 const conv = id => S.conversations.find(c => c.id === id);
